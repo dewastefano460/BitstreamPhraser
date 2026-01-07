@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Parser - Telkom Integration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .active-tab { @apply bg-blue-800 border-b-4 border-yellow-400; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+
+    <nav class="bg-blue-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-network-wired text-2xl"></i>
+                    <span class="font-bold text-xl tracking-tight">NCM Tool <span class="text-blue-200 text-sm font-normal">v2.0</span></span>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="switchTab('from')" id="tab-from" class="px-6 py-2 rounded-t-md bg-blue-800 font-medium transition-all">From Telkom</button>
+                    <button onclick="switchTab('to')" id="tab-to" class="px-6 py-2 rounded-t-md hover:bg-blue-600 font-medium transition-all">To Telkom</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6">
+        
+        <div id="section-from" class="space-y-6">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Parsing: Raw Data &rarr; Tabular</h2>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Format Input: === Splitter</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-600 uppercase">Input Text Area</label>
+                        <textarea id="inputFrom" class="w-full h-96 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono text-sm" placeholder="Paste data mentah di sini..."></textarea>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-semibold text-gray-600 uppercase">Output Result</label>
+                            <button onclick="copyToClipboard('outputFrom')" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1">
+                                <i class="fas fa-copy"></i> Copy Output
+                            </button>
+                        </div>
+                        <textarea id="outputFrom" readonly class="w-full h-96 p-4 bg-gray-50 border border-gray-300 rounded-lg font-mono text-sm" placeholder="Hasil Excel-ready akan muncul di sini..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex gap-3">
+                    <button onclick="processFromTelkom()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-bold transition-all shadow-md">
+                        <i class="fas fa-bolt mr-2"></i> PARSE SEKARANG
+                    </button>
+                    <button onclick="clearFields('from')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-bold transition-all">
+                        CLEAR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-to" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Parsing: Tabular &rarr; Baris Teks</h2>
+                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Format Input: Copy-Paste Excel</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-600 uppercase">Input Tab-Separated Data</label>
+                        <textarea id="inputTo" class="w-full h-96 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 font-mono text-sm" placeholder="Paste data dari Excel/Tabel di sini..."></textarea>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-semibold text-gray-600 uppercase">Output Result (Vertical)</label>
+                            <button onclick="copyToClipboard('outputTo')" class="text-green-600 hover:text-green-800 text-sm font-medium flex items-center gap-1">
+                                <i class="fas fa-copy"></i> Copy Output
+                            </button>
+                        </div>
+                        <textarea id="outputTo" readonly class="w-full h-96 p-4 bg-gray-50 border border-gray-300 rounded-lg font-mono text-sm" placeholder="Hasil baris per baris akan muncul di sini..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex gap-3">
+                    <button onclick="processToTelkom()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold transition-all shadow-md">
+                        <i class="fas fa-list-ul mr-2"></i> GENERATE FORMAT
+                    </button>
+                    <button onclick="clearFields('to')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-bold transition-all">
+                        CLEAR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-8 text-gray-400 text-sm">
+        &copy; 2026 NCM Tool - Productivity Suite
+    </footer>
+
+    <script>
+        // Tab Switcher
+        function switchTab(tab) {
+            const fromSec = document.getElementById('section-from');
+            const toSec = document.getElementById('section-to');
+            const fromBtn = document.getElementById('tab-from');
+            const toBtn = document.getElementById('tab-to');
+
+            if (tab === 'from') {
+                fromSec.classList.remove('hidden');
+                toSec.classList.add('hidden');
+                fromBtn.classList.add('bg-blue-800');
+                toBtn.classList.remove('bg-blue-800');
+            } else {
+                fromSec.classList.add('hidden');
+                toSec.classList.remove('hidden');
+                toBtn.classList.add('bg-blue-800');
+                fromBtn.classList.remove('bg-blue-800');
+            }
+        }
+
+        // Logic "From Telkom" (Raw to Tabular)
+        function processFromTelkom() {
+            const input = document.getElementById('inputFrom').value;
+            if (!input.trim()) return;
+
+            const blocks = input.split('===').filter(b => b.trim().length > 5);
+            let results = [];
+
+            blocks.forEach(block => {
+                const lines = block.trim().split('\n').map(l => l.trim());
+                let tifId = lines[0] || "";
+                let nexId = "", location = "", username = "", password = "";
+
+                if (lines[1]) {
+                    const parts = lines[1].split(/\t/);
+                    nexId = parts[0] || "";
+                    location = parts[1] || "";
+                }
+
+                lines.forEach(line => {
+                    if (line.toLowerCase().includes('username')) username = line.split(/\s+/).pop() + ".Nexa";
+                    if (line.toLowerCase().includes('password')) password = line.split(/\s+/).pop();
+                });
+
+                if (location) results.push(`${location}\t${tifId}\t${nexId}\t${username}\t${password}`);
+            });
+            document.getElementById('outputFrom').value = results.join('\n');
+        }
+
+        // Logic "To Telkom" (Tabular to Vertical)
+        function processToTelkom() {
+            const input = document.getElementById('inputTo').value;
+            if (!input.trim()) return;
+
+            const rows = input.trim().split('\n');
+            let formattedBlocks = [];
+
+            rows.forEach(row => {
+                // Split berdasarkan tab
+                const cols = row.split('\t');
+                
+                // Jika data dipisahkan tab, buat format vertikal
+                if (cols.length >= 1) {
+                    const cleanCols = cols.map(c => c.trim());
+                    formattedBlocks.push(cleanCols.join('\n'));
+                }
+            });
+
+            // Gabungkan setiap blok dengan 2 kali ganti baris (jarak antar data)
+            document.getElementById('outputTo').value = formattedBlocks.join('\n\n');
+        }
+
+        // Universal Copy
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el.value) return;
+            el.select();
+            document.execCommand('copy');
+            
+            const btn = event.currentTarget;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check text-green-500"></i> Copied!';
+            setTimeout(() => { btn.innerHTML = originalHtml; }, 2000);
+        }
+
+        // Universal Clear
+        function clearFields(type) {
+            if (type === 'from') {
+                document.getElementById('inputFrom').value = '';
+                document.getElementById('outputFrom').value = '';
+            } else {
+                document.getElementById('inputTo').value = '';
+                document.getElementById('outputTo').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
